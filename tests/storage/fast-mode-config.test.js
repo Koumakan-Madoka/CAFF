@@ -118,8 +118,10 @@ function gptFamilyRole(overrides = {}) {
 test('fast support detection gates on the subscription provider, codex api and W1 allowlist', () => {
   assert.equal(FAST_MODE_API, 'openai-codex-responses');
   assert.ok(FAST_MODE_MODEL_ALLOWLIST.includes('gpt-6.1-sol'));
+  assert.ok(FAST_MODE_MODEL_ALLOWLIST.includes('gpt-6.3-astra'));
   const codex = { provider: 'openai-codex', api: 'openai-codex-responses', model: 'gpt-6.1-sol' };
   assert.equal(supportsFastMode(codex), true);
+  assert.equal(supportsFastMode({ ...codex, model: 'gpt-6.3-astra' }), true);
   assert.equal(supportsFastMode({ ...codex, provider: 'custom-codex' }), false);
   assert.equal(supportsFastMode({ ...codex, provider: '' }), false);
   assert.equal(supportsFastMode({ ...codex, model: 'gpt-5.4-mini' }), false);

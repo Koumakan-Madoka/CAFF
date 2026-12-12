@@ -35,7 +35,7 @@
       const label = index === null ? '默认配置 Fast 模式' : `配置档 ${index + 1} Fast 模式`;
       return `<div class="runtime-fast-control">
         <div class="toggle-row"><span>Fast 模式</span><button id="${id}" ${index === null ? '' : 'data-fast-toggle'} class="toggle" type="button" aria-label="${label}" aria-describedby="${id}-hint" aria-pressed="${target.fast === true}"></button></div>
-        <p id="${id}-hint" class="management-note">速度约 1.5 倍，套餐用量消耗更快；保存后下一轮生效，请求前校验模型支持情况。</p>
+        <p id="${id}-hint" class="management-note">速度提升因模型与账号而异，套餐用量消耗更快；保存后下一轮生效，请求前校验模型支持情况。</p>
       </div>`;
     }
 

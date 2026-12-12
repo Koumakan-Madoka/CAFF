@@ -3,7 +3,9 @@
 Engineering contract for the per-role Fast toggle on GPT-family roles that run
 through the `openai-codex` subscription provider (ChatGPT account login). Fast
 adds `service_tier: "priority"` to every model request, matching Codex CLI's
-`/fast`. The vendor catalog describes it as "1.5x speed, increased usage".
+`/fast`. The vendor catalog describes faster service with increased usage; the
+observed multiplier is model-specific (1.5x in the original probe, 2x for
+`gpt-6.3-astra` in the 2026-12-12 follow-up).
 
 Research basis: live probes against the ChatGPT Codex backend on 2026-10-21
 with the production subscription credential (probe scripts and redacted raw
@@ -79,7 +81,12 @@ catalog including `service_tiers` per model. Verified:
 - Catalog content depends on `client_version`: `0.144.6`/`0.150.0` list only
   gpt-5.6-era models; `0.160.0` lists `gpt-6.1-sol` and `gpt-6-astra`, both
   with `service_tiers: [{id: "priority", name: "Fast", description: "1.5x
-  speed, increased usage"}]`.
+  speed, increased usage"}]`. The authorized read-only 2026-12-12 follow-up
+  confirmed that `0.160.0` omits `gpt-6.3-astra`, while current Codex CLI
+  version `0.177.3` lists it with `{id: "priority", name: "Fast", description:
+  "2x speed, increased usage"}`. All seven pre-existing fallback models
+  remained present with `priority` in that newer view. The follow-up made no
+  model-generation request and retained no credential or account identifier.
 - Every catalog entry observed on this subscription offers `priority`; no
   account-available model without Fast exists to probe the
   unsupported-model path (Codex CLI itself gates client-side via this
@@ -90,9 +97,10 @@ catalog including `service_tiers` per model. Verified:
 Runtime rule: within the `openai-codex` provider / `openai-codex-responses`
 API scope, a model supports Fast iff the (cached) backend catalog lists it
 with a `priority` service tier; if the catalog cannot be fetched, fall back to
-the static allowlist seeded from the 0.160.0 probe: `gpt-6.1-sol`,
-`gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`,
-`gpt-5.6-luna`. Catalog results are per-account: cache entries must be keyed
+the static allowlist seeded from the original 0.160.0 probe and extended by the
+0.177.3 follow-up: `gpt-6.3-astra`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`,
+`gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`. Catalog results
+are per-account: cache entries must be keyed
 by credential/account and discarded on account switch, never reused across
 accounts. A *successful* catalog fetch that lacks the model (or lists it
 without `priority`) is authoritative-negative for that account — the static
@@ -170,8 +178,9 @@ switch. `node_modules` stays untouched.
   must always send an explicit boolean (the shared payload builder does).
 - The role editor displays independent Fast toggles next to thinking for the
   default runtime and each profile, for both family and custom roles. New
-  roles/profiles default off; the hint says approximately 1.5x speed and faster
-  subscription usage. Explicitly changing to an unsupported model clears that
+  roles/profiles default off; the hint says that speedup varies by model and
+  account and that subscription usage is consumed faster. Explicitly changing
+  to an unsupported model clears that
   draft's toggle, so switching back does not silently re-enable paid usage.
   Existing stored `fast: true` on unsupported models remains harmless: no
   visible toggle or injection. Room profile descriptions mark configured Fast
