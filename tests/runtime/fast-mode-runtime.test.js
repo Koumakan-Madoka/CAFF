@@ -67,7 +67,7 @@ test('catalog success (including model absent or priority absent) is authoritati
     let calls = 0;
     const resolve = createFastSupportResolver({ fetchImpl: async (url, options) => {
       calls += 1;
-      assert.match(url, /client_version=0\.160\.0$/u);
+      assert.match(url, /client_version=0\.177\.3$/u);
       assert.equal(options.redirect, 'error');
       assert.equal(options.headers.get('chatgpt-account-id'), 'test-account');
       assert.equal(options.headers.get('authorization'), 'Bearer fake-key');
@@ -110,6 +110,7 @@ test('failed, malformed, HTTP-error and timed-out catalog use only the static al
   ]) {
     const resolve = createFastSupportResolver({ fetchImpl, timeoutMs: 5 });
     assert.deepEqual(await resolve(codex, auth()), { supported: true, source: 'allowlist' });
+    assert.deepEqual(await resolve({ ...codex, id: 'gpt-6.3-astra' }, auth()), { supported: true, source: 'allowlist' });
     assert.deepEqual(await resolve({ ...codex, id: 'unknown' }, auth()), { supported: false, source: 'allowlist' });
   }
 });

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
+const { supportsFastMode } = require('../../build/server/domain/models/fast-mode-support');
 
 const ROOT = path.resolve(__dirname, '../..');
 const readPublic = (name) => fs.readFileSync(path.join(ROOT, 'public', name), 'utf8');
@@ -25,13 +26,14 @@ test('Fast role editor and room profile selection', async (t) => {
   for (const script of ['shared/icons.js', 'shared/model-options.js', 'personas/management-utils.js', 'personas/role-editor.js', 'chat/conversation-settings.js']) {
     await page.addScriptTag({ content: readPublic(script) });
   }
-  await page.evaluate(() => {
+  await page.evaluate((supportsFast63) => {
     const option = (provider, model, extra = {}) => ({
       key: `${provider}\u001f${model}`, provider, model, family: 'gpt', runtimeResolvable: true,
       api: 'openai-codex-responses', supportedThinkingLevels: ['off', 'low', 'high'], supportsFast: false, ...extra,
     });
     const modelOptions = [
       option('openai-codex', 'gpt-6.1-sol', { supportsFast: true }),
+      option('openai-codex', 'gpt-6.3-astra', { supportsFast: supportsFast63 }),
       option('openai-codex', 'gpt-5.4-mini'),
       option('relay', 'gpt-6.1-sol', { api: 'openai-responses' }),
       // Defensive UI gate even if an older projection labels this supported.
@@ -56,7 +58,7 @@ test('Fast role editor and room profile selection', async (t) => {
       onDraftChange(draft) { window.fastUi.changes.push(structuredClone(draft)); },
     });
     window.fastUi.editor.show(window.fastUi.role);
-  });
+  }, supportsFastMode({ provider: 'openai-codex', api: 'openai-codex-responses', model: 'gpt-6.3-astra' }));
 
   const screenshot = async (name) => {
     const dir = process.env.CAFF_FAST_UI_EVIDENCE_DIR;
@@ -81,7 +83,7 @@ test('Fast role editor and room profile selection', async (t) => {
     assert.equal(await page.locator(profileToggle).getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-profile-index="1"] [data-fast-toggle]').getAttribute('aria-pressed'), 'false');
     const descriptionId = await page.locator('#role-default-fast').getAttribute('aria-describedby');
-    assert.match(await page.locator(`#${descriptionId}`).textContent(), /约 1\.5 倍.*套餐用量消耗更快/u);
+    assert.match(await page.locator(`#${descriptionId}`).textContent(), /速度提升.*套餐用量消耗更快/u);
     await page.locator('#role-default-fast').focus();
     await page.keyboard.press('Space');
     assert.equal(await page.locator('#role-default-fast').getAttribute('aria-pressed'), 'true');
@@ -127,6 +129,13 @@ test('Fast role editor and room profile selection', async (t) => {
     assert.equal(await page.locator(profileToggle).getAttribute('aria-pressed'), 'false');
     await page.selectOption('#role-default-model', 'custom-codex\u001fgpt-6.1-sol');
     assert.equal(await page.locator('#role-default-fast').count(), 0);
+    await page.selectOption('#role-default-model', 'openai-codex\u001fgpt-6.3-astra');
+    assert.equal(await page.locator('#role-default-fast').getAttribute('aria-pressed'), 'false');
+    await page.locator('#role-default-fast').click();
+    assert.equal(await page.locator('#role-default-fast').getAttribute('aria-pressed'), 'true');
+    await page.locator('#save-role').click();
+    assert.equal(await page.evaluate(() => window.fastUi.saved.payload.model), 'gpt-6.3-astra');
+    assert.equal(await page.evaluate(() => window.fastUi.saved.payload.fast), true);
   });
 
   await t.test('custom roles, new profiles and legacy missing fields default off', async () => {
