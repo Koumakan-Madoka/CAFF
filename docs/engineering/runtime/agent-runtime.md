@@ -19,7 +19,7 @@
 - Trigger: changing `@earendil-works/pi-coding-agent`, its PI AI companion,
   SDK host construction, model-catalog validation, or a direct PI AI consumer.
 - The audited Agent runtime baseline is coding-agent 0.85.1 plus its nested
-  PI AI 0.85.1. The separate top-level PI AI is exactly 1.6.0 for subscription
+  PI AI 0.85.1. The separate top-level PI AI is exactly 1.10.0 for subscription
   login/catalog registration and direct digest/title completion.
   Dependency upgrades require a new release-note/API audit and updated exact
   version assertions; do not silently float either dependency.
@@ -44,7 +44,7 @@
 ### 3. Contracts
 
 - No `@mariozechner/pi-ai` dependency or production import is allowed.
-- The top-level `@earendil-works/pi-ai` must resolve to exactly 1.6.0; all
+- The top-level `@earendil-works/pi-ai` must resolve to exactly 1.10.0; all
   nested PI AI nodes must remain at coding-agent's 0.85.1 companion version.
   The coding-agent shrinkwrap and its dependency subtree must not change in a
   top-level-only upgrade.
@@ -68,7 +68,7 @@
 
 | Condition | Required result |
 | --- | --- |
-| coding-agent/nested PI AI are 0.85.1 and direct PI AI is 1.6.0 | install, build, and runtime tests proceed |
+| coding-agent/nested PI AI are 0.85.1 and direct PI AI is 1.10.0 | install, build, and runtime tests proceed |
 | lockfile contains the audited direct/nested PI AI split | allowed only with the isolated-consumer boundary above |
 | any PI AI node resolves outside that split | dependency test fails before runtime acceptance |
 | deprecated `@mariozechner/pi-ai` appears in dependencies or production imports | dependency test fails |
@@ -79,7 +79,7 @@
 
 ### 5. Good / Base / Bad Cases
 
-- Good: coding-agent/nested PI AI stay at 0.85.1 while direct PI AI is 1.6.0;
+- Good: coding-agent/nested PI AI stay at 0.85.1 while direct PI AI is 1.10.0;
   Agent runtime objects and direct-consumer objects remain isolated. Codex
   catalog entries cross the boundary only as validated models.json data.
 - Base: a PI release changes built-in model capability metadata. Update audited
@@ -105,8 +105,8 @@
   network access, and tests real compat text/structured-tool completion with
   fake HTTP responses. Server smoke covers digest behavior and PI/Trellis host
   startup.
-- `tests/runtime/subscription-login.test.js` checks the real 1.6.0 OpenAI and
-  Codex GPT-6.2 catalogs, OAuth module imports, and CAFF registration of the full
+- `tests/runtime/subscription-login.test.js` checks the real 1.10.0 OpenAI and
+  Codex GPT-6.2/6.3 catalogs, OAuth module imports, and CAFF registration of the full
   Codex catalog followed by credential-blind 0.85.1 ModelRuntime loading.
 - `tests/runtime/badcase-codex-transport.test.js` must use the pinned 0.85.1
   serializer and `wiki-run-client` model descriptor, matching production replay.
@@ -165,6 +165,40 @@ release sections 1.4.0 through 1.6.0, and the installed 1.6.0 README/API modules
   caching fix, mid-conversation effort updates, and WebSocket fixes do not
   reach Agent execution on 0.85.1. Catalog/config loading does not establish
   account entitlement or live upstream request compatibility.
+- Installing the package does not rewrite an already persisted models.json.
+  Codex registration uses the new catalog on the next successful login;
+  changing an existing account's model configuration requires separate user
+  authorization. No default model or stored credential is changed here.
+
+### 9. Top-Level PI AI 1.6.0 -> 1.10.0 Audit
+
+Source: [upstream AI changelog at v1.10.0](https://github.com/earendil-works/pi/blob/v1.10.0/packages/ai/CHANGELOG.md),
+release sections 1.6.1 through 1.10.0, and the installed 1.10.0 catalog/API
+modules.
+
+- The direct `/compat` surface used by digest/title completion still exports
+  `complete()`, `completeSimple()`, and `getModel()`. Fake-I/O regressions cover
+  text and JSON-schema-shaped structured-tool completion; CAFF does not use the
+  new classifier, image, or provider-registration APIs. The 1.6.1 `onResponse`
+  notification expansion does not require a CAFF adapter because these direct
+  calls do not install that hook.
+- The 1.8 OpenRouter image API rename does not affect the fixed direct
+  digest/title path or the retained Agent runtime. Other upstream retry and
+  transport changes remain inside the direct PI AI graph; this upgrade does not
+  add CAFF retry, error-normalization, or session policy.
+- 1.10 adds `gpt-6.3-astra` to the OpenAI and OpenAI Codex catalogs with a 272K
+  context window and 128K maximum output. Native reasoning efforts `none` and
+  `minimal` are unsupported: OpenAI maps `off` and `minimal` to `null`; Codex
+  disables `off` and maps `minimal` to `low`. Registration must preserve cost,
+  thinkingLevelMap, compat, and model limits for the old SDK alongside 6.2.
+- Required transitive updates are pi-schema/telemetry 1.10.0, Google GenAI
+  3.6.1, and the newly direct AWS credential-provider-node 3.972.82 dependency.
+  OpenAI remains 7.59.0; existing locked protobuf/ws entries satisfy the new
+  GenAI ranges. The coding-agent shrinkwrap and its dependency subtree remain
+  unchanged, and no unrelated dependency is upgraded.
+- This is **not** a full Agent transport upgrade: direct PI AI fixes in 1.6.1
+  through 1.10 do not reach Agent execution on 0.85.1. Catalog/config loading
+  does not establish account entitlement or live upstream request compatibility.
 - Installing the package does not rewrite an already persisted models.json.
   Codex registration uses the new catalog on the next successful login;
   changing an existing account's model configuration requires separate user

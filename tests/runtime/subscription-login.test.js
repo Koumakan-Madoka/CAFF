@@ -14,15 +14,18 @@ const {
 } = require('../../build/server/domain/models/subscription-login');
 const { withTempDir } = require('../helpers/temp-dir');
 
-test('installed pi-ai exposes both official GPT 6.2 catalogs and the OAuth loaders without network access', async (t) => {
+test('installed pi-ai exposes official GPT 6.2/6.3 catalogs and the OAuth loaders without network access', async (t) => {
   t.mock.method(globalThis, 'fetch', () => { throw new Error('unexpected network access'); });
   const { getModel } = await import('@earendil-works/pi-ai/compat');
   const codexModels = await loadOpenAICodexModels();
-  for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol']) {
+  for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.3-astra']) {
     assert.equal(codexModels[id]?.id, id);
     assert.equal(getModel('openai', id)?.id, id);
     assert.equal(getModel('openai-codex', id)?.id, id);
   }
+  assert.equal(codexModels['gpt-6.3-astra'].thinkingLevelMap.off, null);
+  assert.equal(codexModels['gpt-6.3-astra'].thinkingLevelMap.minimal, 'low');
+  assert.equal(getModel('openai', 'gpt-6.3-astra').thinkingLevelMap.minimal, null);
   for (const channel of ['anthropic', 'openai-codex']) {
     const flow = await loadPiAiOAuthFlow(channel);
     assert.equal(typeof flow.login, 'function');
@@ -51,7 +54,7 @@ test('the real Codex catalog registers through CAFF and loads in the pinned 0.85
   assert.equal(source.piAi.version, '0.85.1');
   const runtime = await validator.createPinnedCredentialBlindModelRuntime(modelsPath, source);
   assert.equal(runtime.getError(), undefined);
-  for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol']) {
+  for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.3-astra']) {
     const model = runtime.getModel('openai-codex', id);
     assert.ok(model, `old SDK must resolve registered ${id}`);
     assert.equal(model.api, 'openai-codex-responses');

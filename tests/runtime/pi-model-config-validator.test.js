@@ -12,7 +12,7 @@ test('PI runtime family stays pinned at 0.85.1 while the top-level pi-ai serves 
   const packageJson = require('../../package.json');
 
   assert.equal(packageJson.dependencies['@earendil-works/pi-coding-agent'], '0.85.1');
-  assert.equal(packageJson.dependencies['@earendil-works/pi-ai'], '1.6.0');
+  assert.equal(packageJson.dependencies['@earendil-works/pi-ai'], '1.10.0');
   assert.equal(packageJson.dependencies.typebox, '1.3.7');
   assert.equal(Object.hasOwn(packageJson.dependencies, '@mariozechner/pi-ai'), false);
 
@@ -22,7 +22,7 @@ test('PI runtime family stays pinned at 0.85.1 while the top-level pi-ai serves 
     .filter(([packagePath]) => packagePath.endsWith('node_modules/@earendil-works/pi-ai'));
   const topLevel = piAiEntries.find(([packagePath]) => packagePath === TOP_LEVEL_PI_AI);
   assert.ok(topLevel, 'top-level pi-ai must be installed');
-  assert.equal(topLevel[1].version, '1.6.0');
+  assert.equal(topLevel[1].version, '1.10.0');
   const nested = piAiEntries.filter(([packagePath]) => packagePath !== TOP_LEVEL_PI_AI);
   assert.ok(nested.length >= 1);
   assert.deepEqual([...new Set(nested.map(([, entry]) => entry.version))], ['0.85.1']);

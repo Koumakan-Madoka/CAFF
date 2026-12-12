@@ -7,12 +7,14 @@ shared agentDir `auth.json` consumed by the pi runtime.
 
 Original research source: `@earendil-works/pi-ai@0.85.1` and
 `@earendil-works/pi-coding-agent@0.85.1`. The current top-level pi-ai is pinned
-at **1.6.0** for OAuth flow loading and Codex catalog registration; coding-agent
+at **1.10.0** for OAuth flow loading and Codex catalog registration; coding-agent
 and its nested pi-ai remain **0.85.1**. See the
-[top-level upgrade audit](../runtime/agent-runtime.md#8-top-level-pi-ai-130---160-audit).
+[top-level upgrade audit](../runtime/agent-runtime.md#9-top-level-pi-ai-160---1100-audit).
 
-The 1.6.0 `openai` and `openai-codex` catalogs include `gpt-6.2-astra` and
-`gpt-6.2-sol`. Automated tests register the actual Codex catalog through CAFF
+The 1.10.0 `openai` and `openai-codex` catalogs include `gpt-6.2-astra`,
+`gpt-6.2-sol`, and `gpt-6.3-astra`. GPT-6.3 disables `off`; OpenAI maps `minimal`
+to `null`, while Codex maps it to `low`. Automated tests register the actual
+Codex catalog through CAFF
 with a fake login and load it in the credential-blind old SDK, preserving cost,
 reasoning and compatibility metadata. OAuth module imports and the existing
 login/cancel/logout tests are offline checks, not proof of a real login or
